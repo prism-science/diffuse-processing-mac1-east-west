@@ -64,6 +64,10 @@ hkl_table_lo.ndiv = hkl_table.ndiv
 hkl_table_hi.ndiv = hkl_table.ndiv
 saveobj(hkl_table_lo, "corrected_lo.nxs", "hkl_table", kind="corrected")
 saveobj(hkl_table_hi, "corrected_hi.nxs", "hkl_table", kind="corrected")
+for name in ("crystal", "symmetry"):  # as in corrected.nxs, so the halves can be merged on their own
+    obj = loadobj("corrected.nxs", name)
+    saveobj(obj, "corrected_lo.nxs", name, append=True)
+    saveobj(obj, "corrected_hi.nxs", name, append=True)
 EOF
 }
 
