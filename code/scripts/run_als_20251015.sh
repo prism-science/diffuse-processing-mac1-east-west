@@ -100,8 +100,8 @@ phi_range = hkl_table.phi.max() - hkl_table.phi.min()
 phi_mid = 0.5*hkl_table.phi.min() + 0.5*hkl_table.phi.max()
 print(f"Splitting corrected.nxs at phi = {phi_mid} (total range: {phi_range})")
 df = hkl_table.to_frame()
-hkl_table_lo = HKLTable.from_frame(df[df["phi"] < phi_mid])
-hkl_table_hi = HKLTable.from_frame(df[df["phi"] >= phi_mid])
+hkl_table_lo = HKLTable.from_frame(df[df["phi"] < phi_mid].set_index(["h", "k", "l"]))
+hkl_table_hi = HKLTable.from_frame(df[df["phi"] >= phi_mid].set_index(["h", "k", "l"]))
 hkl_table_lo.ndiv = hkl_table.ndiv
 hkl_table_hi.ndiv = hkl_table.ndiv
 saveobj(hkl_table_lo, "corrected_lo.nxs", "hkl_table", kind="corrected")
