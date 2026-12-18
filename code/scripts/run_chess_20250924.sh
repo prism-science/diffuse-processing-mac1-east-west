@@ -28,7 +28,9 @@ while read -r sample image range; do
         mkdir -p "$PROJECT_ROOT/$sample/dials"
         cd "$PROJECT_ROOT/$sample/dials"
         cp "$REPO_ROOT/$REFERENCE_PDB" reference.pdb
-        dials.import "$RAW_DATA/$SUBDIR/$sample/crystal/$image" image_range=$range geometry.goniometer.axis=-1,0,0
+        # the master file links to data files that were not deposited: import a trimmed copy
+        python "$REPO_ROOT/code/utils/trim_eiger_master.py" "$RAW_DATA/$SUBDIR/$sample/crystal/$image" "$image"
+        dials.import "$image" image_range=$range geometry.goniometer.axis=-1,0,0
         dials.find_spots imported.expt nproc=$dials_nproc
         dials.index imported.expt strong.refl space_group=P43
         dials.refine indexed.expt indexed.refl
@@ -81,7 +83,8 @@ while read -r sample image range; do
     (
         mkdir -p "$PROJECT_ROOT/$sample/mdx2/bg"
         cd "$PROJECT_ROOT/$sample/mdx2/bg"
-        dials.import "$RAW_DATA/$SUBDIR/$sample/background/$image" image_range=$range
+        python "$REPO_ROOT/code/utils/trim_eiger_master.py" "$RAW_DATA/$SUBDIR/$sample/background/$image" "$image"
+        dials.import "$image" image_range=$range
         mdx2.import_data imported.expt --nproc $mdx2_nproc
         mdx2.bin_image_series data.nxs 5 20 20 --valid_range 0 100 --nproc $mdx2_nproc
     )
