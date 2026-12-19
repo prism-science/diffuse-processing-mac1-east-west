@@ -98,8 +98,6 @@ for suffix in lo hi; do
         mdx2.merge "../../$sample/mdx2/corrected_${suffix}.nxs" \
             --scale "../../$sample/mdx2/scales.nxs"
 
-            "../../$sample/mdx2"
-
         mdx2.report --template map_statistics merged.nxs
         mdx2.report --template visualization merged.nxs
     )
