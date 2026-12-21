@@ -98,21 +98,6 @@ for sample in "${samples[@]}"; do
     )
 done
 
-copy_crystal_and_symmetry_to_merged_nxs() {
-    local source_dir=$1
-
-    python - "$source_dir" <<'PY'
-import sys
-from mdx2.io import loadobj, saveobj
-
-geometry_file = f"{sys.argv[1]}/geometry.nxs"
-crystal = loadobj(geometry_file, "crystal")
-symmetry = loadobj(geometry_file, "symmetry")
-saveobj(crystal, "merged.nxs", "crystal", append=True)
-saveobj(symmetry, "merged.nxs", "symmetry", append=True)
-PY
-}
-
 (
     mkdir -p "$PROJECT_ROOT/mac1_merge/mdx2"
     cd "$PROJECT_ROOT/mac1_merge/mdx2"
@@ -122,10 +107,8 @@ PY
         scale_inputs+=("../../$sample/mdx2/corrected.nxs")
         scale_outputs+=("../../$sample/mdx2/scales.nxs")
     done
-    mdx2.scale "${scale_inputs[@]}" --mca2020
-    mdx2.merge "${scale_inputs[@]}" --scale "${scale_outputs[@]}" --split randomHalf --outlier 5
-    # add the crystal and symmetry objects to merged.nxs (from the first dataset)
-    copy_crystal_and_symmetry_to_merged_nxs "../../${samples[0]}/mdx2"
+    mdx2.scale "${scale_inputs[@]}"
+    mdx2.merge "${scale_inputs[@]}" --scale "${scale_outputs[@]}"
     mdx2.report --template map_statistics merged.nxs
     mdx2.report --template visualization merged.nxs
     mdx2.report --template scaling_model "${scale_outputs[@]}"

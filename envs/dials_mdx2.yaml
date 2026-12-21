@@ -2,12 +2,10 @@ channels:
   - conda-forge
 dependencies:
   - python == 3.14
-  - mdx2 == 1.0.5
-  - dials == 3.27
+  - mdx2 == 2.0.0
+  - dials == 3.31.0
   - nexusformat
   - pandas
   - scipy
   - ipykernel
   - xarray
-  - pip:
-    - git+https://github.com/FlexXBeamline/dials-extensions

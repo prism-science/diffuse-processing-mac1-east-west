@@ -100,12 +100,16 @@ phi_range = hkl_table.phi.max() - hkl_table.phi.min()
 phi_mid = 0.5*hkl_table.phi.min() + 0.5*hkl_table.phi.max()
 print(f"Splitting corrected.nxs at phi = {phi_mid} (total range: {phi_range})")
 df = hkl_table.to_frame()
-hkl_table_lo = HKLTable.from_frame(df[df["phi"] < phi_mid])
-hkl_table_hi = HKLTable.from_frame(df[df["phi"] >= phi_mid])
+hkl_table_lo = HKLTable.from_frame(df[df["phi"] < phi_mid].set_index(["h", "k", "l"]))
+hkl_table_hi = HKLTable.from_frame(df[df["phi"] >= phi_mid].set_index(["h", "k", "l"]))
 hkl_table_lo.ndiv = hkl_table.ndiv
 hkl_table_hi.ndiv = hkl_table.ndiv
-saveobj(hkl_table_lo, "corrected_lo.nxs", "hkl_table")
-saveobj(hkl_table_hi, "corrected_hi.nxs", "hkl_table")
+saveobj(hkl_table_lo, "corrected_lo.nxs", "hkl_table", kind="corrected")
+saveobj(hkl_table_hi, "corrected_hi.nxs", "hkl_table", kind="corrected")
+for name in ("crystal", "symmetry"):  # as in corrected.nxs, so the halves can be merged on their own
+    obj = loadobj("corrected.nxs", name)
+    saveobj(obj, "corrected_lo.nxs", name, append=True)
+    saveobj(obj, "corrected_hi.nxs", name, append=True)
 EOF
 }
 
@@ -124,21 +128,6 @@ for sample in "${samples[@]}"; do
     )
 done
 
-copy_crystal_and_symmetry_to_merged_nxs() {
-    local source_dir=$1
-
-    python - "$source_dir" <<'PY'
-import sys
-from mdx2.io import loadobj, saveobj
-
-geometry_file = f"{sys.argv[1]}/geometry.nxs"
-crystal = loadobj(geometry_file, "crystal")
-symmetry = loadobj(geometry_file, "symmetry")
-saveobj(crystal, "merged.nxs", "crystal", append=True)
-saveobj(symmetry, "merged.nxs", "symmetry", append=True)
-PY
-}
-
 (
     mkdir -p "$PROJECT_ROOT/mac1_merge/mdx2"
     cd "$PROJECT_ROOT/mac1_merge/mdx2"
@@ -148,10 +137,8 @@ PY
         scale_inputs+=("../../$sample/mdx2/corrected.nxs")
         scale_outputs+=("../../$sample/mdx2/scales.nxs")
     done
-    mdx2.scale "${scale_inputs[@]}" --mca2020
-    mdx2.merge "${scale_inputs[@]}" --scale "${scale_outputs[@]}" --split randomHalf --outlier 5
-    # add the crystal and symmetry objects to merged.nxs (from the first dataset)
-    copy_crystal_and_symmetry_to_merged_nxs "../../${samples[0]}/mdx2"
+    mdx2.scale "${scale_inputs[@]}"
+    mdx2.merge "${scale_inputs[@]}" --scale "${scale_outputs[@]}"
     mdx2.report --template map_statistics merged.nxs
     mdx2.report --template visualization merged.nxs
     mdx2.report --template scaling_model "${scale_outputs[@]}"
@@ -172,12 +159,7 @@ for suffix in lo hi; do
         done
 
         mdx2.merge "${merge_inputs[@]}" \
-            --scale "${scale_inputs[@]}" \
-            --split randomHalf --outlier 5
-
-        # Add crystal and symmetry objects from the first sample.
-        copy_crystal_and_symmetry_to_merged_nxs \
-            "../../${samples[0]}/mdx2"
+            --scale "${scale_inputs[@]}"
 
         mdx2.report --template map_statistics merged.nxs
         mdx2.report --template visualization merged.nxs

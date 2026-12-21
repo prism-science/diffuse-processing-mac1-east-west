@@ -13,21 +13,6 @@ RAW_DATA="$REPO_ROOT/inputs/raw/"
 SUBDIR="mac1-east-west/chess_20250924/"
 PROJECT_ROOT="$project_directory/$SUBDIR"
 
-copy_crystal_and_symmetry_to_merged_nxs() {
-    local source_dir=$1
-
-    python - "$source_dir" <<'PY'
-import sys
-from mdx2.io import loadobj, saveobj
-
-geometry_file = f"{sys.argv[1]}/geometry.nxs"
-crystal = loadobj(geometry_file, "crystal")
-symmetry = loadobj(geometry_file, "symmetry")
-saveobj(crystal, "merged.nxs", "crystal", append=True)
-saveobj(symmetry, "merged.nxs", "symmetry", append=True)
-PY
-}
-
 # Compare maps with different numbers of crystals (from chess_20250924)
 while read -r combo; do
     (
@@ -41,9 +26,7 @@ while read -r combo; do
 
         mkdir -p "$PROJECT_ROOT/combos/$combo/mdx2"
         cd "$PROJECT_ROOT/combos/$combo/mdx2"
-        mdx2.merge "${corrected[@]}" --scale "${scales[@]}" --split randomHalf --outlier 5
-        # add the crystal and symmetry objects to merged.nxs (from the first dataset)
-        copy_crystal_and_symmetry_to_merged_nxs "../../../${samples[0]}/mdx2"
+        mdx2.merge "${corrected[@]}" --scale "${scales[@]}"
         mdx2.report --template map_statistics merged.nxs
         mdx2.report --template visualization merged.nxs
     )
