@@ -6,6 +6,8 @@ This repository contains the [DIALS](https://dials.github.io) and [mdx2](https:/
 
 Zielinski K, Meisburger S, Lu K, Bassim V, Holton J, Fraser JS, Ando N. (2026). Iterating diffuse scattering protocols in parallel leads to reproducible, high-quality data from Mac1. The Stacks. [DOI: 10.82153/hrpy-t681](https://doi.org/10.82153/hrpy-t681)
 
+The results in `results/` were produced with mdx2 2.0.0 and DIALS 3.31.0 (`envs/dials_mdx2.yaml`). The results reported in the article (mdx2 1.0.5, DIALS 3.27) remain available in the git history (commit `b99bd4d`).
+
 It is a [DataLad](https://www.datalad.org) dataset intended for reproducibility and reuse. The processed results (mdx2 maps, MTZ files, reports, and logs) are tracked with git-annex and stored on the Open Storage Network (OSN). The source (raw) diffraction images are provided as DataLad subdatasets under `inputs/raw/`. Both are publicly available through anonymous access, with no credentials required.
 
 ## Contents
@@ -71,11 +73,11 @@ datalad get -n -r .
 datalad get inputs/raw/mac1-east-west/chess_20250924
 ```
 
-Merged maps are NeXus files (`merged.nxs`) that can be read with [mdx2](https://github.com/prism-science/mdx2) or `nexusformat`. Each `merged.nxs` is accompanied by HTML reports and logs.
+Merged maps are NeXus files (`merged.nxs`) that can be read with [mdx2](https://github.com/prism-science/mdx2) or `nexusformat` (the arrays are compressed: `import hdf5plugin` first when reading them outside mdx2). Each `merged.nxs` is accompanied by HTML reports and logs.
 
 ## Reproducing the calculations
 
-**Requirements.** Linux, [conda/mamba](https://github.com/conda-forge/miniforge), and sufficient disk space, memory, and cores. Processing `chess_20251105` (7200 Eiger images per crystal) requires nearly 350 Gb of RAM (with current mdx2 version, RAM usage will be addressed in a future release). The raw images are downloaded to a subdirecetory of the repo, so it should be installed on a large volume. Processed files are similarly large: set `project_directory` (below) to a large volume.
+**Requirements.** Linux, [conda/mamba](https://github.com/conda-forge/miniforge), and sufficient disk space, memory, and cores. With 32 parallel jobs (`mdx2_nproc` and `dials_nproc`), the largest scripts used about 32 GB of RAM at peak. The raw images are downloaded to a subdirectory of the repo, so it should be installed on a large volume. Processed files are similarly large: set `project_directory` (below) to a large volume.
 
 1. **Create the environment** and add DataLad, if not already installed globally (the scripts use datalad to fetch inputs):
 
